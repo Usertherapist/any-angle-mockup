@@ -897,6 +897,10 @@ async function saveBlob(blob,name){
     await TAURI.core.invoke('save_file',bytes,{headers:{'x-path':encPath(path)}});
     return true;
   }
+  if(window.AndroidExport&&typeof window.AndroidExport.saveBase64==='function'){
+    const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result||'').split(',')[1]||'');fr.onerror=rej;fr.readAsDataURL(blob);});
+    return !!window.AndroidExport.saveBase64(name,blob.type||'application/octet-stream',b64);
+  }
   try{if(window.claude&&typeof claude.use==='function'){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});return;}}}catch(e){if(e&&e.code==='declined')return;}
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();

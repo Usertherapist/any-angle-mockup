@@ -1,0 +1,8 @@
+{
+  "appId": "com.mohhos.anyanglemockup",
+  "appName": "Any Angle Mockup",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#111111"
+  }
+}

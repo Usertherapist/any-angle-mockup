@@ -59,57 +59,100 @@ fn main() {
             let open = MenuItem::with_id(handle, "open", "Open Image…", true, Some("CmdOrCtrl+O"))?;
             let export = MenuItem::with_id(handle, "export", "Export", true, Some("CmdOrCtrl+E"))?;
             let updates = MenuItem::with_id(handle, "updates", "Check for Updates…", true, None::<&str>)?;
-            let app_menu = Submenu::with_items(
-                handle,
-                "Any Angle Mockup",
-                true,
-                &[
-                    &PredefinedMenuItem::about(handle, None, None)?,
-                    &updates,
-                    &PredefinedMenuItem::separator(handle)?,
-                    &PredefinedMenuItem::hide(handle, None)?,
-                    &PredefinedMenuItem::hide_others(handle, None)?,
-                    &PredefinedMenuItem::show_all(handle, None)?,
-                    &PredefinedMenuItem::separator(handle)?,
-                    &PredefinedMenuItem::quit(handle, None)?,
-                ],
-            )?;
-            let file = Submenu::with_items(
-                handle,
-                "File",
-                true,
-                &[
-                    &open,
-                    &export,
-                    &PredefinedMenuItem::separator(handle)?,
-                    &PredefinedMenuItem::close_window(handle, None)?,
-                ],
-            )?;
-            let edit = Submenu::with_items(
-                handle,
-                "Edit",
-                true,
-                &[
-                    &PredefinedMenuItem::undo(handle, None)?,
-                    &PredefinedMenuItem::redo(handle, None)?,
-                    &PredefinedMenuItem::separator(handle)?,
-                    &PredefinedMenuItem::cut(handle, None)?,
-                    &PredefinedMenuItem::copy(handle, None)?,
-                    &PredefinedMenuItem::paste(handle, None)?,
-                    &PredefinedMenuItem::select_all(handle, None)?,
-                ],
-            )?;
-            let view = Submenu::with_items(handle, "View", true, &[&PredefinedMenuItem::fullscreen(handle, None)?])?;
-            let window = Submenu::with_items(
-                handle,
-                "Window",
-                true,
-                &[
-                    &PredefinedMenuItem::minimize(handle, None)?,
-                    &PredefinedMenuItem::maximize(handle, None)?,
-                ],
-            )?;
-            let menu = Menu::with_items(handle, &[&app_menu, &file, &edit, &view, &window])?;
+            #[cfg(target_os = "macos")]
+            let menu = {
+                let app_menu = Submenu::with_items(
+                    handle,
+                    "Any Angle Mockup",
+                    true,
+                    &[
+                        &PredefinedMenuItem::about(handle, None, None)?,
+                        &updates,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::hide(handle, None)?,
+                        &PredefinedMenuItem::hide_others(handle, None)?,
+                        &PredefinedMenuItem::show_all(handle, None)?,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::quit(handle, None)?,
+                    ],
+                )?;
+                let file = Submenu::with_items(
+                    handle,
+                    "File",
+                    true,
+                    &[
+                        &open,
+                        &export,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::close_window(handle, None)?,
+                    ],
+                )?;
+                let edit = Submenu::with_items(
+                    handle,
+                    "Edit",
+                    true,
+                    &[
+                        &PredefinedMenuItem::undo(handle, None)?,
+                        &PredefinedMenuItem::redo(handle, None)?,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::cut(handle, None)?,
+                        &PredefinedMenuItem::copy(handle, None)?,
+                        &PredefinedMenuItem::paste(handle, None)?,
+                        &PredefinedMenuItem::select_all(handle, None)?,
+                    ],
+                )?;
+                let view = Submenu::with_items(handle, "View", true, &[&PredefinedMenuItem::fullscreen(handle, None)?])?;
+                let window = Submenu::with_items(
+                    handle,
+                    "Window",
+                    true,
+                    &[
+                        &PredefinedMenuItem::minimize(handle, None)?,
+                        &PredefinedMenuItem::maximize(handle, None)?,
+                    ],
+                )?;
+                Menu::with_items(handle, &[&app_menu, &file, &edit, &view, &window])?
+            };
+            #[cfg(not(target_os = "macos"))]
+            let menu = {
+                let file = Submenu::with_items(
+                    handle,
+                    "File",
+                    true,
+                    &[
+                        &open,
+                        &export,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::quit(handle, None)?,
+                    ],
+                )?;
+                let edit = Submenu::with_items(
+                    handle,
+                    "Edit",
+                    true,
+                    &[
+                        &PredefinedMenuItem::undo(handle, None)?,
+                        &PredefinedMenuItem::redo(handle, None)?,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::cut(handle, None)?,
+                        &PredefinedMenuItem::copy(handle, None)?,
+                        &PredefinedMenuItem::paste(handle, None)?,
+                        &PredefinedMenuItem::select_all(handle, None)?,
+                    ],
+                )?;
+                let view = Submenu::with_items(handle, "View", true, &[&PredefinedMenuItem::fullscreen(handle, None)?])?;
+                let help = Submenu::with_items(
+                    handle,
+                    "Help",
+                    true,
+                    &[
+                        &updates,
+                        &PredefinedMenuItem::separator(handle)?,
+                        &PredefinedMenuItem::about(handle, None, None)?,
+                    ],
+                )?;
+                Menu::with_items(handle, &[&file, &edit, &view, &help])?
+            };
             app.set_menu(menu)?;
             app.on_menu_event(|app, event| {
                 let _ = app.emit("menu", event.id().as_ref().to_string());
